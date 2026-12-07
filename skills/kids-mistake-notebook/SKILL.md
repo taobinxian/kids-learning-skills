@@ -70,7 +70,7 @@ description: 家庭双娃错题本（五年级大宝 & 二年级二宝）管理�
    - 报出已入库的题号、孩子/科目、精准错因与知识点；
    - 直接亮出 **2～3 步家长引导话术**（方便女主人当场讲题用）；
    - 顺手附上 1 道刚配好的同类变式题；
-   - 如回复女主人，配合 `dingtalk-group-mention` 在末尾单独一行加 `[AT_USER:<PARENT_USER_ID>:<家长昵称>]`。
+   - 回复末尾附上错题本直达地址（如联动了积分乐园一并附上），并配合 `dingtalk-group-mention` 在末尾单独一行加 `[AT_USER:<PARENT_USER_ID>:<家长昵称>]`。
 
 ### 批量多页作业精批、防漏检与裁图规范
 
@@ -91,6 +91,7 @@ python3 ${KIDS_MISTAKE_HOME:-~/kids-mistake-notebook}/scripts/mistake_cli.py exp
   [--subject <学科>] \
   [--status active|pending|all] \
   [--ids <id1,id2>] \
+  [--include-originals | --no-originals] \
   [--include-variants | --no-variants] \
   [--title "<自定义试卷标题>"] \
   --format json
@@ -100,9 +101,10 @@ python3 ${KIDS_MISTAKE_HOME:-~/kids-mistake-notebook}/scripts/mistake_cli.py exp
 - **出卷必做视觉验收**：凡本次出卷包含新绘或修改过的 SVG 配图，发回群里前必须先用无头浏览器打开导出的重做卷 HTML 校验全部 `<img>` 加载成功（`naturalWidth > 0`），并将实际导出的 A4 PDF 渲染为逐页图片委派独立只读 subagent 核查：确认 **图形全部位于题目右侧栏不占用左侧书写空间、左侧开放式手写答题区宽敞够用、0 破图、0 数字/标签被边界裁剪或重叠、0 泄题辅助线、0 原卷拍照混入学生卷、无跨页截断**，发现瑕疵立即修复重导再发。
 - 在钉钉群回复中，分别单独占一行输出 `[SEND_FILE:<studentPdf绝对路径>]` 和 `[SEND_FILE:<parentPdf绝对路径>]` 直接发送给家长打印，同时把最新 PDF 覆盖上传到腾讯云 `/opt/kids-mistake-notebook/web/papers/{dabao,erbao}-{child,parent}.pdf`，确保网页端远程打印与群内附件完全一致。
 
-## 4. 其他常用命令
+## 4. 其他常用命令与拍照自动联动
 
-- **重做过关/失败打卡**：
+- **网页/打印机/积分一键联动（推荐优先使用）**：当收到家长拍回的已做重做卷照片、或需要把打卡/遥控打印/积分直接同步到线上网页时，配合 `family-study-autopilot` 技能调用 `scripts/family_autopilot.py`（支持 `status`、`sync-progress`、`batch-review`、`undo-review`、`print-mistakes --student <dabao|erbao> --mode <both|originals|variants>`、`award-points`）；**在运行 `add` / `build-web` 前先跑 `sync-progress`**，避免本地与网页端打卡记录漂移。
+- **离线重做过关/失败打卡（仅改本地）**：
   ```bash
   python3 ${KIDS_MISTAKE_HOME:-~/kids-mistake-notebook}/scripts/mistake_cli.py review \
     --id <错题ID> --result <pass|fail> [--note "备注"] --format json
